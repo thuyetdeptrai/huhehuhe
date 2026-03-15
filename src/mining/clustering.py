@@ -3,7 +3,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.cluster import KMeans
 from sklearn.preprocessing import StandardScaler
-from sklearn.metrics import silhouette_score
+from sklearn.metrics import silhouette_score, davies_bouldin_score
 import os
 
 class MachineClustering:
@@ -41,8 +41,9 @@ class MachineClustering:
             
             inertias.append(kmeans.inertia_)
             score = silhouette_score(X_scaled, kmeans.labels_)
+            dbi = davies_bouldin_score(X_scaled, kmeans.labels_)
             silhouette_scores.append(score)
-            print(f"  -> K={k}: Inertia={kmeans.inertia_:.2f}, Silhouette={score:.4f}")
+            print(f"  -> K={k}: Inertia={kmeans.inertia_:.2f}, Silhouette={score:.4f}, DBI={dbi:.4f}")
             
         optimal_k = k_values[np.argmax(silhouette_scores)]
         print(f"✅ Dựa theo Silhouette Score lớn nhất, K tối ưu có thể là: {optimal_k}")

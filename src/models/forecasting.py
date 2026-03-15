@@ -157,6 +157,25 @@ class ToolWearForecaster:
         plt.show(block=False)
         plt.close()
 
+    def plot_residuals(self, y_test, predictions_dict):
+        plt.figure(figsize=(10, 6))
+        for name, y_pred in predictions_dict.items():
+            residuals = y_test - y_pred
+            sns.histplot(residuals, kde=True, label=f'{name} Residuals', alpha=0.5)
+        plt.title('Phân tích thặng dư (Residual Analysis)')
+        plt.xlabel('Sai số (Thực tế - Dự báo)')
+        plt.ylabel('Tần suất')
+        plt.legend()
+        plt.tight_layout()
+        
+        project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+        fig_dir = os.path.join(project_root, 'outputs', 'figures')
+        os.makedirs(fig_dir, exist_ok=True)
+        fig_path = os.path.join(fig_dir, 'residuals_analysis.png')
+        plt.savefig(fig_path, dpi=300)
+        plt.show(block=False)
+        plt.close()
+
 if __name__ == "__main__":
     pass
     # # Test Workflow:

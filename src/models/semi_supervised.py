@@ -150,6 +150,46 @@ class SemiSupervisedPredictor:
         if false_alarms > 0:
             print("CẢNH BÁO: False alarms sinh ra từ pseudo-labeling có thể tạo ra hiệu ứng 'Bias Amplification' khiến thế hệ RF/XGBoost tự học cái sai của chính nó!")
 
+    def plot_learning_curve(self, X_train, y_train, X_test, y_test, ratios=[0.05, 0.1, 0.2]):
+        print("\n[*] Đang tạo Learning Curve theo tỷ lệ nhãn...")
+        f1_scores_base = []
+        f1_scores_semi = []
+        
+        for ratio in ratios:
+            y_semi, _, _ = self.simulate_unlabeled_data(X_train, y_train, labeled_ratio=ratio)
+            
+            labeled_mask = (y_semi != -1)
+            X_labeled = X_train[labeled_mask]
+            y_labeled = y_semi[labeled_mask]
+            
+            self.base_estimator.fit(X_labeled, y_labeled)
+            y_pred_base = self.base_estimator.predict(X_test)
+            f1_base = f1_score(y_test, y_pred_base)
+            f1_scores_base.append(f1_base)
+            
+            self.semi_model.fit(X_train, y_semi)
+            y_pred_semi = self.semi_model.predict(X_test)
+            f1_semi = f1_score(y_test, y_pred_semi)
+            f1_scores_semi.append(f1_semi)
+            
+        plt.figure(figsize=(8, 5))
+        plt.plot([r*100 for r in ratios], f1_scores_base, marker='o', label='Supervised (Base)')
+        plt.plot([r*100 for r in ratios], f1_scores_semi, marker='s', label='Semi-Supervised')
+        plt.title('Learning Curve - Semi-supervised')
+        plt.xlabel('Tỷ lệ nhãn ban đầu (%)')
+        plt.ylabel('F1-Score trên tập Test')
+        plt.legend()
+        plt.grid(True, alpha=0.3)
+        
+        import os
+        project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+        fig_dir = os.path.join(project_root, 'outputs', 'figures')
+        os.makedirs(fig_dir, exist_ok=True)
+        fig_path = os.path.join(fig_dir, 'semi_learning_curve.png')
+        plt.savefig(fig_path, dpi=300)
+        plt.show(block=False)
+        plt.close()
+
 if __name__ == "__main__":
     pass
     # # Test pipeline Semi-supervised 

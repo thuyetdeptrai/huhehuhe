@@ -8,6 +8,7 @@ from pathlib import Path
 
 from sklearn.model_selection import train_test_split
 from imblearn.over_sampling import SMOTE
+from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
 import xgboost as xgb
 from sklearn.metrics import classification_report, confusion_matrix, \
@@ -92,9 +93,10 @@ class MaintenancePredictor:
         self.models["RandomForest"] = rf
         
         print("[*] Đang huấn luyện XGBoost...")
-        xgb_model = xgb.XGBClassifier(use_label_encoder=False, eval_metric='logloss', **xgb_params)
-        xgb_model.fit(X_train, y_train)
-        self.models["XGBoost"] = xgb_model
+        print("[*] Đang huấn luyện Baseline: Logistic Regression...")
+        log_reg = LogisticRegression(random_state=42, max_iter=1000)
+        log_reg.fit(X_train, y_train)
+        self.models["LogisticRegression"] = log_reg
         
         return self.models
 
